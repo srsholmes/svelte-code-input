@@ -1,29 +1,44 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import { onMount } from 'svelte';
 	import type { Props } from './types.js';
 	import { handleEnterKey, handleTabKey } from './utils.js';
 
-	export let prismJS: Props['prismJS'] | null = null;
-	export let highlightjs: Props['highlightjs'] | null = null;
-	export let value: Props['value'];
-	export let language: Props['language'];
-	export let onChange: Props['onChange'];
-	export let placeholder: Props['placeholder'];
-	export let resize: Props['resize'];
-	export let autoHeight = true;
+	interface Props_1 {
+		prismJS?: Props['prismJS'] | null;
+		highlightjs?: Props['highlightjs'] | null;
+		value: Props['value'];
+		language: Props['language'];
+		onChange: Props['onChange'];
+		placeholder: Props['placeholder'];
+		resize: Props['resize'];
+		autoHeight?: boolean;
+	}
 
-	let preElement: HTMLPreElement;
-	let textAreaElement: HTMLTextAreaElement;
-	let wrapperElement: HTMLDivElement;
-	let outerElement: HTMLDivElement;
+	let {
+		prismJS = null,
+		highlightjs = null,
+		value,
+		language,
+		onChange,
+		placeholder,
+		resize,
+		autoHeight = true
+	}: Props_1 = $props();
+
+	let preElement: HTMLPreElement = $state();
+	let textAreaElement: HTMLTextAreaElement = $state();
+	let wrapperElement: HTMLDivElement = $state();
+	let outerElement: HTMLDivElement = $state();
 
 	// Used to detect when the user manually resizes the wrapper with handle
 	let wrapperHeight: number;
 	let wrapperWidth: number;
 
 	let manualResize = false;
-	let mounted = false;
-	let codeTokens = '';
+	let mounted = $state(false);
+	let codeTokens = $state('');
 
 	onMount(async () => {
 		watchResize();
@@ -112,7 +127,7 @@
 		}
 	}
 
-	$: {
+	run(() => {
 		if (mounted === true) {
 			try {
 				if (prismJS != null) {
@@ -141,26 +156,26 @@
 				console.error(e);
 			}
 		}
-	}
+	});
 </script>
 
 <div bind:this={outerElement} style={`padding: 1rem; box-sizing: border-box;`} class="outer-wrapper">
 	<div
-		on:mousedown={handleMouseDown}
-		on:mouseup={handleMouseUp}
+		onmousedown={handleMouseDown}
+		onmouseup={handleMouseUp}
 		bind:this={wrapperElement}
 		class={'wrap'}
 	>
 		<textarea
 			class={`${resize ? [`resize-${resize}`] : ''}`}
 			spellcheck={false}
-			on:keydown={handleKeyDown}
-			on:input={handleInput}
-			on:scroll={syncScroll}
+			onkeydown={handleKeyDown}
+			oninput={handleInput}
+			onscroll={syncScroll}
 			bind:this={textAreaElement}
 			placeholder={placeholder || 'Type code here...'}
 			{value}
-		/>
+		></textarea>
 		<!-- Keep this as a single line to preserve whitespace -->
 		<pre bind:this={preElement} class={`language-${language}`} aria-hidden={true}><div
 				class="code-highlighted">{@html codeTokens}</div></pre>

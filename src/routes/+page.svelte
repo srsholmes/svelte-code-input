@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import '../app.css';
 	import '../themes/nord-prism.css';
 	import '../themes/nord-highlight.css';
@@ -41,10 +43,10 @@ export const config: YalPluginsConfig = {
 export default plugin;
 `;
 
-	let value = exampleCode;
-	let languagePrism = 'typescript';
-	let languageHighlight = 'typescript';
-	let mounted = false;
+	let value = $state(exampleCode);
+	let languagePrism = $state('typescript');
+	let languageHighlight = $state('typescript');
+	let mounted = $state(false);
 
 	function handleChange(val: string) {
 		value = val;
@@ -65,9 +67,9 @@ export default plugin;
 		mounted = true;
 	});
 
-	$: {
+	run(() => {
 		value = value;
-	}
+	});
 </script>
 
 <div id="root">
@@ -90,7 +92,7 @@ export default plugin;
 				<select
 					class={'select'}
 					value={languagePrism}
-					on:input={(e) => {
+					oninput={(e) => {
 						return (languagePrism = e.currentTarget.value);
 					}}
 				>
@@ -116,7 +118,7 @@ export default plugin;
 				<select
 					class={'select'}
 					value={languageHighlight}
-					on:input={(e) => (languageHighlight = e.currentTarget.value)}
+					oninput={(e) => (languageHighlight = e.currentTarget.value)}
 				>
 					<option value="javascript">JavaScript</option>
 					<option value="typescript">TypeScript</option>

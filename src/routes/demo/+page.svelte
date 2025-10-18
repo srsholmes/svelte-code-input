@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import Prism from 'prismjs';
 	import '../../app.css';
 	import '../../themes/nord-prism.css';
@@ -22,9 +24,9 @@
 	/>
 `;
 
-	let value = `
-	`;
-	let mounted = false;
+	let value = $state(`
+	`);
+	let mounted = $state(false);
 
 	function handleChange(val: string) {
 		value = val;
@@ -78,9 +80,9 @@
 		}, 500);
 	});
 
-	$: {
+	run(() => {
 		value = value;
-	}
+	});
 </script>
 
 <div id="root">
